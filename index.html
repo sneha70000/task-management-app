@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow – Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0a0f;
+      --surface:  #13131a;
+      --border:   #1e1e2e;
+      --accent:   #6c63ff;
+      --accent2:  #ff6584;
+      --text:     #e8e8f0;
+      --muted:    #6b6b85;
+      --success:  #43e97b;
+      --error:    #ff6b6b;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ── Left Panel ── */
+    .panel-left {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      position: relative;
+      background: radial-gradient(ellipse at 30% 50%, #1a1040 0%, var(--bg) 70%);
+    }
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 80%, rgba(108,99,255,.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255,101,132,.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .brand {
+      position: absolute;
+      top: 2.5rem;
+      left: 3rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1.1rem;
+    }
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -.02em;
+    }
+
+    .hero-content { max-width: 440px; position: relative; z-index: 1; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(108,99,255,.15);
+      border: 1px solid rgba(108,99,255,.3);
+      color: #a8a3ff;
+      font-size: .75rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .35rem .8rem;
+      border-radius: 20px;
+      margin-bottom: 1.6rem;
+    }
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-desc { color: var(--muted); font-size: 1rem; line-height: 1.7; margin-bottom: 2.5rem; }
+
+    .features { display: flex; flex-direction: column; gap: .9rem; }
+    .feature {
+      display: flex; align-items: center; gap: .8rem;
+      padding: .9rem 1.1rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: .88rem;
+      color: var(--muted);
+      transition: border-color .2s;
+    }
+    .feature:hover { border-color: rgba(108,99,255,.4); }
+    .feature-icon { font-size: 1.1rem; }
+
+    /* ── Right Panel ── */
+    .panel-right {
+      width: 480px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2.5rem;
+    }
+
+    .auth-box { width: 100%; max-width: 380px; }
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: .65rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 500;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: .4rem;
+    }
+    .form-sub { color: var(--muted); font-size: .88rem; margin-bottom: 1.8rem; }
+
+    .field { margin-bottom: 1.1rem; }
+    .field label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: .45rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .field input {
+      width: 100%;
+      padding: .82rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: .9rem;
+      background: linear-gradient(135deg, var(--accent), #8b83ff);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: .5rem;
+      transition: opacity .2s, transform .15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .alert {
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      font-size: .87rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .alert.error  { background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.3); color: var(--error); display: block; }
+    .alert.success{ background: rgba(67,233,123,.1); border: 1px solid rgba(67,233,123,.3); color: var(--success); display: block; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .panel-left { display: none; }
+      .panel-right { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Left Panel -->
+<div class="panel-left">
+  <div class="brand">
+    <div class="brand-icon">✓</div>
+    <span class="brand-name">TaskFlow</span>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">✦ Task Management App</div>
+    <h1 class="hero-title">Organize your work.<br><span>Ship faster.</span></h1>
+    <p class="hero-desc">A full-stack task management system with authentication, real-time updates, and a clean interface to keep your projects on track.</p>
+    <div class="features">
+      <div class="feature"><span class="feature-icon">🔐</span> Secure user authentication with JWT</div>
+      <div class="feature"><span class="feature-icon">📋</span> Create, update, and track tasks easily</div>
+      <div class="feature"><span class="feature-icon">📊</span> Dashboard with live stats and filters</div>
+      <div class="feature"><span class="feature-icon">📱</span> Fully responsive on all devices</div>
+    </div>
+  </div>
+</div>
+
+<!-- Right Panel -->
+<div class="panel-right">
+  <div class="auth-box">
+
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- Login -->
+    <div class="form-section active" id="login-section">
+      <h2 class="form-title">Welcome back</h2>
+      <p class="form-sub">Sign in to your account to continue</p>
+      <div id="login-alert" class="alert"></div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••"/>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="handleLogin()">Sign In →</button>
+    </div>
+
+    <!-- Register -->
+    <div class="form-section" id="register-section">
+      <h2 class="form-title">Create account</h2>
+      <p class="form-sub">Join TaskFlow and start managing tasks</p>
+      <div id="register-alert" class="alert"></div>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="John Doe"/>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Min. 6 characters"/>
+      </div>
+      <button class="btn-primary" id="reg-btn" onclick="handleRegister()">Create Account →</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:5000/api';
+
+  // Redirect if already logged in
+  if (localStorage.getItem('token')) window.location.href = 'dashboard.html';
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) =>
+      b.classList.toggle('active', (tab === 'login' ? 0 : 1) === i));
+    document.getElementById('login-section').classList.toggle('active', tab === 'login');
+    document.getElementById('register-section').classList.toggle('active', tab === 'register');
+  }
+
+  function showAlert(id, msg, type = 'error') {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'alert ' + type;
+  }
+
+  async function handleLogin() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) return showAlert('login-alert', 'Please fill all fields');
+
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true; btn.textContent = 'Signing in...';
+
+    try {
+      const res  = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      window.location.href = 'dashboard.html';
+    } catch (e) {
+      showAlert('login-alert', e.message);
+      btn.disabled = false; btn.textContent = 'Sign In →';
+    }
+  }
+
+  async function handleRegister() {
+    const name     = document.getElementById('reg-name').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    if (!name || !email || !password) return showAlert('register-alert', 'Please fill all fields');
+    if (password.length < 6) return showAlert('register-alert', 'Password must be at least 6 characters');
+
+    const btn = document.getElementById('reg-btn');
+    btn.disabled = true; btn.textContent = 'Creating account...';
+
+    try {
+      const res  = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      window.location.href = 'dashboard.html';
+    } catch (e) {
+      showAlert('register-alert', e.message);
+      btn.disabled = false; btn.textContent = 'Create Account →';
+    }
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('login-section').classList.contains('active')) handleLogin();
+      else handleRegister();
+    }
+  });
+</script>
+</body>
+</html>
